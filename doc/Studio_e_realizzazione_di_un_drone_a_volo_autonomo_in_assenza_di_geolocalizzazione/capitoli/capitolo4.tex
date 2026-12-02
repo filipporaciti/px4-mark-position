@@ -4,7 +4,7 @@ Nei capitoli precedenti sono stati presentati l'architettura e il funzionamento 
 
 \section{Esperimenti nell'ambiente di simulazione}
 La simulazione è uno strumento molto importante nello sviluppo e nell'implementazione di sistemi nel campo della robotica, poiché consente di effettuare esperimenti in un ambiente non reale e controllato, potenzialmente un numero illimitato di volte, senza i costi derivanti da eventuali danni del sistema e consente un notevole risparmio di tempo.
- In particolare, è stata ampiamente utilizzata per verificare il corretto funzionamento dell'algoritmo per la VO e per la missione, prima di eseguire i test sul drone reale; inoltre, è stato molto utile per comprendere a fondo il firmware PX4 e tutte le sue meccaniche di volo. 
+ In particolare, è stata ampiamente utilizzata per verificare il corretto funzionamento dell'algoritmo per la MPE e per la missione, prima di eseguire i test sul drone reale; inoltre, è stato molto utile per comprendere a fondo il firmware PX4 e tutte le sue meccaniche di volo. 
  
  \subsection{Architettura del sistema}
  L'ambiente simulato è organizzato secondo tre componenti principali: la simulazione dell'ambiente (World simulation), la simulazione del drone (Drone simulation) e la simulazione della camera a bordo di esso (Onboard camera simulation).
@@ -28,12 +28,12 @@ Il firmware PX4 Autopilot permette di configurare il comportamento del drone mod
 	\item MPC\_Z\_P = 1.50 $\rightarrow$ è stato aumentato per far alzare il drone con più decisione. La fase di decollo rappresenta un momento critico del volo, dato che il sistema non riesce a vedere dei marker per un periodo di tempo e rischia di derivare verso una direzione non voluta, il che porta a molte problematiche. Facendo alzare il drone con più decisione, la probabilità che ciò accada viene ampiamente ridotta.
 	\item SDLOG\_PROFILE = 131 $\rightarrow$ permette di definire quali informazioni registrare nel file di log, incluse quelle relative alla VO.
 \end{itemize} 
-Un parametro fondamentale che merita un approfondimento riguarda il calcolo del valore EKF2\_EV\_DELAY\footnote{\url{https://docs.px4.io/main/en/ros/external_position_estimation\#tuning-EKF2_EV_DELAY}}. Esso corrisponde alla differenza di tempo (in millisecondi) tra la stima della VO e quella dell'IMU, e si può trovare osservando i log. Ad esempio, in Fig. \ref{fig:sim_ev_delay} è rappresentata dalla freccia rossa, e corrisponde a \SI{20}{\milli\second}.
+Un parametro fondamentale che merita un approfondimento riguarda il calcolo del valore EKF2\_EV\_DELAY\footnote{\url{https://docs.px4.io/main/en/ros/external_position_estimation\#tuning-EKF2_EV_DELAY}}. Esso corrisponde alla differenza di tempo (in millisecondi) tra la stima della MPE e quella dell'IMU, e si può trovare osservando i log. Ad esempio, in Fig. \ref{fig:sim_ev_delay} è rappresentata dalla freccia rossa, e corrisponde a \SI{20}{\milli\second}.
 
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width = 1\textwidth, trim={0 0 0 0}, clip]{immagini/sim_ev_delay.png}
-	\caption{Grafico log del simulatore che confronta il roll della VO e quello dell'IMU per il calcolo del parametro EKF2\_EV\_DELAY.}
+	\caption{Grafico log del simulatore che confronta il roll della MPE e quello dell'IMU per il calcolo del parametro EKF2\_EV\_DELAY.}
 	\label{fig:sim_ev_delay}
 \end{figure}
 
@@ -53,37 +53,37 @@ La configurazione dei marker per la simulazione e del mondo creato per Gazebo so
 In questa sezione vengono presentati e analizzati i risultati dei test effettuati nell'ambiente simulato. \\
 L'analisi si basa principalmente sui file di log che vengono registrati ad ogni sessione di volo. Essi contengono le informazioni relative allo stato del drone, le stime di posizione e orientamento e i dati che il sistema riceve dalla VO. \\ \\
 La missione eseguita e registrata nel log presentata in questa sezione consiste nel raggiungere la posizione NED (4, 2, -1.4) in modalità hoverpoint, partendo dalla (0, 0, -1.4); successivamente, il drone esegue due cerchi grazie alla modalità waypoint; infine, il veivolo ritorna al punto di partenza e atterra. \\
-Il log delle traiettorie eseguite dal drone durante la missione sono visibili nelle Fig. \ref{fig:sim_xy}, \ref{fig:sim_z}. La traiettoria arancione indica le informazioni inviate al flight controller grazie alla VO; mentre quella blu rappresenta lo stato del filtro di Kalman dopo la fusione dei dati. \\
+Il log delle traiettorie eseguite dal drone durante la missione sono visibili nelle Fig. \ref{fig:sim_xy}, \ref{fig:sim_z}. La traiettoria arancione indica le informazioni inviate al flight controller grazie alla MPE; mentre quella blu rappresenta lo stato del filtro di Kalman dopo la fusione dei dati. \\
  \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width=1\textwidth, trim={0 0 0 0}, clip]{immagini/sim_xy.png}
-	\caption{Grafico log del simulatore che confronta le coordinate XY della VO e lo stato nel filtro di Kalman.}
+	\caption{Grafico log del simulatore che confronta le coordinate XY della MPE e lo stato nel filtro di Kalman.}
 	\label{fig:sim_xy}
 \end{figure}
  \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width=1\textwidth, trim={0 0 0 0}, clip]{immagini/sim_z.png}
-	\caption{Grafico log del simulatore che confronta la coordinata Z della VO e lo stato nel filtro di Kalman.}
+	\caption{Grafico log del simulatore che confronta la coordinata Z della MPE e lo stato nel filtro di Kalman.}
 	\label{fig:sim_z}
 \end{figure}
 
-\paragraph{Analisi posizione} Possiamo subito notare come lo stato del filtro di Kalman segua quello della VO, ma non è uguale; questo perché effettua una fusione di tutti i dati disponibili, non solo quelli della VO. Inoltre, si può osservare che anche se la VO ha un discostamento anomalo, il filtro di Kalman corregge questo difetto. \\ 
+\paragraph{Analisi posizione} Possiamo subito notare come lo stato del filtro di Kalman segua quello della VO, ma non è uguale; questo perché effettua una fusione di tutti i dati disponibili, non solo quelli della VO. Inoltre, si può osservare che anche se la MPE ha un discostamento anomalo, il filtro di Kalman corregge questo difetto. \\ 
 Per quanto riguarda l'asse Z (Fig. \ref{fig:sim_z}), possiamo osservare il momento del decollo e di atterraggio. Un aspetto interessante di queste operazioni è il momento in cui il drone inizia a vedere, o no in caso di atterraggio, i marker. Anche in questo caso è possibile osservare il funzionamento del filtro di Kalman: nella fase di atterraggio, quando non vede più marker, si può osservare come la coordinata Z dello stato del drone continua a tendere verso terra. Questo avviene grazie alla fusione dei dati con l'IMU, che continua a dire al filtro di Kalman che il drone sta scendendo. \\
 Come spiegato nella Sec. \ref{sec:problema:localizzazione:kalman} l'IMU, anche se correttamente calibrata, presenta un problema di drift; qui lo si può notare dal fatto che la coordinata Z non raggiunga il valore 0 nella fase di atterraggio.\\
 Un'ultima considerazione che si può fare riguarda l'innalzamento non richiesto dell'altezza del drone, visibile in Fig. \ref{fig:sim_z}: si verifica durante gli spostamenti e una possibile spiegazione di questo fenomeno è che sia causato dal cambiamento dell'assetto del drone.
 
 \paragraph{Analisi orientamento} I log generati dal flight controller non contengono direttamente gli angoli roll, pitch e yaw, ma salvano i quaternioni. Per osservare al meglio i risultati, le Fig. \ref{fig:sim_roll}, \ref{fig:sim_pitch}, \ref{fig:sim_yaw} rappresentano gli angoli convertiti a partire dai quaternioni del log.\\
-Per quanto riguarda i grafici di roll (Fig. \ref{fig:sim_roll}) e pitch (Fig. \ref{fig:sim_pitch}), possiamo notare che i dati della VO e quelli dell'IMU sono praticamente uguali. 
+Per quanto riguarda i grafici di roll (Fig. \ref{fig:sim_roll}) e pitch (Fig. \ref{fig:sim_pitch}), possiamo notare che i dati della MPE e quelli dell'IMU sono praticamente uguali. 
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width = 1\textwidth, trim={0 0 0 0}, clip]{immagini/sim_roll.png}
-	\caption{Grafico log del simulatore che confronta il roll della VO e quello dell'IMU.}
+	\caption{Grafico log del simulatore che confronta il roll della MPE e quello dell'IMU.}
 	\label{fig:sim_roll}
 \end{figure}
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width = 1\textwidth, trim={0 0 0 0}, clip]{immagini/sim_pitch.png}
-	\caption{Grafico log del simulatore che confronta il pitch della VO e quello dell'IMU.}
+	\caption{Grafico log del simulatore che confronta il pitch della MPE e quello dell'IMU.}
 	\label{fig:sim_pitch}
 \end{figure} \\
 Un'osservazione importante da fare è che nei grafici si possono osservare delle fluttuazioni rapide, soprattutto quando gli angoli sono vicini allo zero; questo accade perché risulta molto difficile effettuare il calcolo preciso di questi valori, soprattutto quando la camera si trova in posizione perpendicolare rispetto al marker. Nonostante ciò, i dati prodotti risultano utilizzabili. \\ \\
@@ -91,7 +91,7 @@ I valori dell'angolo yaw generati dalla missione sono osservabili dalla Fig. \re
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width = 1\textwidth, trim={0 0 0 0}, clip]{immagini/sim_yaw.png}
-	\caption{Grafico log del simulatore che confronta lo yaw della VO e quello dell'IMU.}
+	\caption{Grafico log del simulatore che confronta lo yaw della MPE e quello dell'IMU.}
 	\label{fig:sim_yaw}
 \end{figure}\\
 Una prima osservazione che possiamo fare è al tempo 634, ovvero al momento in cui il drone inizia a vedere i marker. \\
@@ -104,7 +104,7 @@ Dopo aver fatto tutte le prove necessarie e una volta raggiunto un certo livello
 \subsection{Architettura del sistema}
 Gli esperimenti con il drone reale sono stati eseguiti utilizzando il sistema hardware presentato nei capitoli precedenti, integrato con i software sviluppati e in parte utilizzati anche negli esperimenti condotti sul simulatore. Rispetto a questi ultimi, il drone fisico introduce ulteriori aspetti legati ai sensori fisici, alle prestazioni del companion computer e all'ambiente.
 \subsubsection{Hardware}
-Il sistema di volo è costituito da un flight controller Holybro Pixhawk 6C Mini, dotato del firmware PX4 Autopilot, e di un Raspberry Pi 3B, utilizzato come companion computer e incaricato di eseguire i software sviluppati. Quest'ultimo è dotato di una camera global shutter OV7251, collegata tramite il connettore CSI del Raspberry. La scheda viene alimentata attraverso un modulo step-down adeguato, che abbassa la tensione dai \SI{14,8}{\volt} nominali della batteria ai \SI{5}{\volt} necessari al Raspberry. Per finire, la comunicazione tra flight controller e companion computer avviene via seriale attraverso il protocollo MAVLink.\\
+Il sistema di volo è costituito dal flight controller Holybro Pixhawk 6C Mini\footnote{\url{https://docs.px4.io/main/en/flight_controller/pixhawk6c_mini}}, dotato del firmware PX4 Autopilot, e di un Raspberry Pi 3B, utilizzato come companion computer e incaricato di eseguire i software sviluppati. Quest'ultimo è dotato di una camera \textit{global shutter} OV7251, collegata tramite il connettore CSI del Raspberry. La scheda viene alimentata attraverso un modulo step-down adeguato, che abbassa la tensione della batteria del drone ai \SI{5}{\volt} necessari al Raspberry Pi. Per finire, la comunicazione tra flight controller e companion computer avviene via seriale attraverso il protocollo MAVLink.\\
 Le motivazioni alla base della scelta dei vari componenti sono presenti nelle Sec. \ref{sec:archi:controller}, \ref{sec:archi:computer}, \ref{sec:vo:camera}.
 \subsubsection{Parametri}
 Come già visto nel caso del simulatore, anche nel drone reale si devono cambiare alcuni dei parametri di default per poter utilizzare il sistema correttamente. Di seguito ne sono elencati i principali:
@@ -137,21 +137,21 @@ La configurazione dei marker utilizzati nell'ambiente reale è disponibile nel r
 
 \subsection{Presentazione e analisi dei risultati}
 In questa sezione vengono presentati i risultati ottenuti durante le prove di volo reale, con l'obiettivo di valutarne il funzionamento dopo le prove fatte al simulatore. \\
-L'analisi si basa sul confronto tra le stime della VO inviate dal companion computer e i dati registrati dal il flight controller. Successivamente, viene fatta un'analisi delle risorse computazionali utilizzate dal companion computer.\\ \\
+L'analisi si basa sul confronto tra le stime della MPE inviate dal companion computer e i dati registrati dal il flight controller. Successivamente, viene fatta un'analisi delle risorse computazionali utilizzate dal companion computer.\\ \\
 La missione registrata dal log presentato in questa analisi consiste nel raggiungere la posizione NED (1.7, 0.8, -1.4) in modalità hoverpoint; successivamente, vengono eseguiti quattro cerchi grazie alla modalità waypoint per poi fermarsi e ritornare al punto di partenza, nella posizione NED (0, 0, -1.4).
 
 \paragraph{Analisi posizione} Per quanto riguarda il calcolo della posizione, nella Fig. \ref{fig:real_xy} si può osservare come le coordinate X e Y siano ottime: il filtro di Kalman segue correttamente i dati della VO, correggendo le eventuali fluttuazioni temporanee.
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width = 1\textwidth, trim={0 0 0 0}, clip]{immagini/real_xy.png}
-	\caption{Grafico log di volo reale che confronta le coordinate XY della VO e lo stato nel filtro di Kalman.}
+	\caption{Grafico log di volo reale che confronta le coordinate XY della MPE e lo stato nel filtro di Kalman.}
 	\label{fig:real_xy}
 \end{figure} \\
 Quanto alla coordinata Z (Fig. \ref{fig:real_z}), anche qui si è ottenuto un ottimo risultato. Si possono fare le stesse considerazioni formulate al simulatore per quanto riguarda il decollo/atterraggio e le oscillazioni presenti durante i movimenti del veivolo.
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width = 1\textwidth, trim={0 0 0 0}, clip]{immagini/real_z.png}
-	\caption{Grafico log di volo reale che confronta la coordinata Z della VO e lo stato nel filtro di Kalman.}
+	\caption{Grafico log di volo reale che confronta la coordinata Z della MPE e lo stato nel filtro di Kalman.}
 	\label{fig:real_z}
 \end{figure} \\
 In conclusione, il sistema reale presenta gli stessi risultati di quello all'interno del simulatore.
@@ -160,49 +160,49 @@ In conclusione, il sistema reale presenta gli stessi risultati di quello all'int
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width = 1\textwidth, trim={0 0 0 0}, clip]{immagini/real_roll.png}
-	\caption{Grafico log di volo reale che confronta il roll della VO e quello dell'IMU.}
+	\caption{Grafico log di volo reale che confronta il roll della MPE e quello dell'IMU.}
 	\label{fig:real_roll}
 \end{figure}
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width = 1\textwidth, trim={0 0 0 0}, clip]{immagini/real_pitch.png}
-	\caption{Grafico log di volo reale che confronta il pitch della VO e quello dell'IMU.}
+	\caption{Grafico log di volo reale che confronta il pitch della MPE e quello dell'IMU.}
 	\label{fig:real_pitch}
 \end{figure}
-Possiamo osservare che i valori di IMU e VO sono compatibili tra loro; nonostante ciò, è presente il problema delle fluttuazioni rapide, riscontrate anche nel simulatore. Nel drone reale, queste fluttuazioni sono più accentuate e causano delle instabilità riscontrate durante il volo. Nella Fig. \ref{fig:real_probl} è presente uno zoom del grafico di roll, e si possono notare queste variazioni, pari a circa 2°, sufficientemente elevate per far muovere il drone. Sono stati registrati casi in cui queste variazioni erano superiori. Inoltre, nelle immagini si può notare come le due curve presentano un leggero sfasamento, a causa del fatto che la camera non è perfettamente perpendicolare rispetto al frame del drone.
+Possiamo osservare che i valori di IMU e MPE sono compatibili tra loro; nonostante ciò, è presente il problema delle fluttuazioni rapide, riscontrate anche nel simulatore. Nel drone reale, queste fluttuazioni sono più accentuate e causano delle instabilità riscontrate durante il volo. Nella Fig. \ref{fig:real_probl} è presente uno zoom del grafico di roll, e si possono notare queste variazioni, pari a circa 2°, sufficientemente elevate per far muovere il drone. Sono stati registrati casi in cui queste variazioni erano superiori. Inoltre, nelle immagini si può notare come le due curve presentano un leggero sfasamento, a causa del fatto che la camera non è perfettamente perpendicolare rispetto al frame del drone.
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width = 1\textwidth, trim={0 0 0 0}, clip]{immagini/real_probl.png}
 	\caption{Grafico log di volo reale che mostra il problema del calcolo di roll e pitch con la VO.}
 	\label{fig:real_probl}
 \end{figure} \\
-Per questo motivo si è scelto di escludere dalla VO i valori di roll e pitch, affidandone la stima all'IMU che, se correttamente calibrato, ne rappresenta un ottimo stimatore. \\
-Per fare ciò, basta inserire nella matrice di covarianza il valore \texttt{NaN} nelle posizioni in cui il calcolo della VO non è valido\footnote{\url{https://mavlink.io/en/messages/common.html\#ODOMETRY}}. \\ \\
+Per questo motivo si è scelto di escludere dalla MPE i valori di roll e pitch, affidandone la stima all'IMU che, se correttamente calibrato, ne rappresenta un ottimo stimatore. \\
+Per fare ciò, basta inserire nella matrice di covarianza il valore \texttt{NaN} nelle posizioni in cui il calcolo della MPE non è valido\footnote{\url{https://mavlink.io/en/messages/common.html\#ODOMETRY}}. \\ \\
 Lo yaw risulta molto affidabile. In questo caso, è necessario che il filtro di Kalman lo elabori, dato che l'IMU stima lo yaw tramite gli accelerometri e che, come visto nei capitoli precedenti, sappiamo non essere affidabile a lungo periodo; inoltre, in questo modo lo yaw dipende dall'orientamento dei marker e, di conseguenza, dal sistema di riferimento dell'ambiente, anziché dall'orientamento iniziale del drone.
 
 \paragraph{Analisi yaw} Nella Fig. \ref{fig:real_yaw} è presente il grafico dello yaw di questa missione. Osservando l'asse Y, possiamo notare che lo yaw oscilla di 3-4°, valori perfettamente normali, soprattutto quando il drone è in movimento. 
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width = 1\textwidth, trim={0 0 0 0}, clip]{immagini/real_yaw.png}
-	\caption{Grafico log di volo reale che confronta lo yaw della VO e quello dell'IMU.}
+	\caption{Grafico log di volo reale che confronta lo yaw della MPE e quello dell'IMU.}
 	\label{fig:real_yaw}
 \end{figure} \\
 La Fig. \ref{fig:real_yaw2} mostra lo yaw di un volo eseguito in manuale con il radiocomando, utilizzando sempre lo stesso sistema per la VO. Qui si può facilmente notare come entrambi i valori si comportino allo stesso modo; inoltre, al tempo 54 è presente una discontinuità dovuta dal fatto che il dominio di yaw è [-180°, 180°].
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width = 1\textwidth, trim={0 0 0 0}, clip]{immagini/real_yaw2.png}
-	\caption{Grafico log di volo reale in modalità manuale che confronta lo yaw della VO e quello dell'IMU.}
+	\caption{Grafico log di volo reale in modalità manuale che confronta lo yaw della MPE e quello dell'IMU.}
 	\label{fig:real_yaw2}
 \end{figure}
  \\ \\
 Un fattore estremamente critico riguarda la calibrazione dell'IMU. Esso contiene un'accelerometro, fondamentale per eseguire un volo controllato, specialmente in modalità waypoint, nella quale si indicano le velocità che il drone deve mantenere e per quanto tempo. È stato notato che l'IMU necessita di essere calibrato abbastanza spesso, altrimenti voli in modalità waypoint risultano sempre meno precisi e affidabili. \\ \\
-Un altro tipo di analisi che si può effettuare riguarda le risorse richieste al Raspberry Pi e le sue performance. Per fare ciò, il drone è stato posizionato in modo da mantenere un marker nel campo visivo della camera; successivamente, è stato eseguito il sistema della VO per \SI{10}{\minute} e, attraverso un secondo script, sono stati raccolti i dati relativi all'utilizzo della CPU e RAM, temperatura CPU e framerate della VO, campionati una volta al secondo.
+Un altro tipo di analisi che si può effettuare riguarda le risorse richieste al Raspberry Pi e le sue performance. Per fare ciò, il drone è stato posizionato in modo da mantenere un marker nel campo visivo della camera; successivamente, è stato eseguito il sistema della MPE per \SI{10}{\minute} e, attraverso un secondo script, sono stati raccolti i dati relativi all'utilizzo della CPU e RAM, temperatura CPU e framerate della VO, campionati una volta al secondo.
 
-\paragraph{Analisi prestazioni} Il sistema di acquisizione e analisi continua delle immagini funziona attraverso un ciclo infinito, al cui interno sono presenti due istruzioni: la prima è la funzione che permette di richiedere una nuova immagine alla camera (Sec. \ref{sec:vo:cattura_frame}); la seconda istruzione invece introduce un piccolo ritardo. Quest'ultimo ha due funzioni: permette agli altri task Python di poter continuare la propria esecuzione, sospendendo temporaneamente l'esecuzione del task della VO (altrimenti il software per la missione non verrebbe eseguito); consente in modo molto semplice di alleggerire il carico computazionale sulla CPU. Nella Fig. \ref{fig:analisi_performance} sono presentate tre analisi delle prestazioni del companion computer con i seguenti ritardi impostati: \SI{0,01}{\second}, \SI{0,005}{\second}, \SI{0,001}{\second}.
+\paragraph{Analisi prestazioni} Il sistema di acquisizione e analisi continua delle immagini funziona attraverso un ciclo infinito, al cui interno sono presenti due istruzioni: la prima è la funzione che permette di richiedere una nuova immagine alla camera (Sec. \ref{sec:vo:cattura_frame}); la seconda istruzione invece introduce un piccolo ritardo. Quest'ultimo ha due funzioni: permette agli altri task Python di poter continuare la propria esecuzione, sospendendo temporaneamente l'esecuzione del task della MPE (altrimenti il software per la missione non verrebbe eseguito); consente in modo molto semplice di alleggerire il carico computazionale sulla CPU. Nella Fig. \ref{fig:analisi_performance} sono presentate tre analisi delle prestazioni del companion computer con i seguenti ritardi impostati: \SI{0,01}{\second}, \SI{0,005}{\second}, \SI{0,001}{\second}.
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width = 1\textwidth, trim={0 0 0 0}, clip]{immagini/analisi_performance.png}
-	\caption{Grafici delle performance del companion computer attraverso l'esecuzione continua dell'algoritmo della VO per \SI{10}{\minute}.}
+	\caption{Grafici delle performance del companion computer attraverso l'esecuzione continua dell'algoritmo della MPE per \SI{10}{\minute}.}
 	\label{fig:analisi_performance}
 \end{figure} \\
 Dall'analisi del framerate, si può osservare che inizialmente le tre configurazioni hanno prestazioni abbastanza simili, con valori intorno ai 22-23 FPS. Nel corso del test, si può osservare come tutte e tre le configurazioni mostrano una progressiva diminuzione del framerate, fino a raggiungere valori di 15-18 nella fase finale. Le configurazioni con ritardi di \SI{0,01}{\second} e \SI{0,005}{\second} subiscono leggermente meno l'effetto del calo degli FPS, ma non mantengono un vantaggio significativo rispetto all'altra configurazione. Da notare come la riduzione del ritardo mostri dei bruschi cali degli FPS e \%CPU che raggiungono valori prossimi allo 0.\\
