@@ -5,7 +5,7 @@ import math
 import json
 
 
-class VisualOdometry:
+class PoseEstimation:
 
     def __init__(self, marker_type: int, camera_matrix: np.ndarray, show_video: bool = True, show_terminal: bool = True, dist_coeff=np.zeros(5), marker_info_path="src/marker_info/aruco_floor_sim.json"):
         self.show_video = show_video
@@ -194,7 +194,7 @@ if __name__ == "__main__":
         [0.0, 0.0, 1.0]], 
         dtype=np.float32)
     
-    vo = VisualOdometry(video_url, marker_type, camera_matrix)
+    vo = PoseEstimation(video_url, marker_type, camera_matrix)
 
     while True:
         frame = vo.get_frame()

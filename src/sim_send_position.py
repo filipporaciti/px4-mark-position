@@ -5,7 +5,7 @@ import asyncio
 import time
 import math
 
-from visual_odometry import VisualOdometry
+from pose_estimation import PoseEstimation
 from drone_mavlink import DroneMavlink
 
 
@@ -21,7 +21,7 @@ camera_matrix = np.array([
     [0.0, FOCAL_LENGTH, (HEIGHT/2)], 
     [0.0, 0.0, 1.0]], 
     dtype=np.float32)
-visual_odometry = VisualOdometry(marker_type, camera_matrix)
+pose_estimation = PoseEstimation(marker_type, camera_matrix)
 droneMavlink = DroneMavlink(drone_address)
 
 pipeline = (
@@ -46,8 +46,8 @@ async def run_async():
     while True:
 
         _, frame = cap.read()
-        ids, corners = visual_odometry.process_frame(frame)
-        coordinates, angles, cov_matrix = visual_odometry.get_position(frame, corners, ids)
+        ids, corners = pose_estimation.process_frame(frame)
+        coordinates, angles, cov_matrix = pose_estimation.get_position(frame, corners, ids)
         
         timestamp_us = int(time.time() * 1e6) # Seconds to microseconds
 

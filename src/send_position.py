@@ -5,7 +5,7 @@ import asyncio
 import time
 import os
 
-from visual_odometry import VisualOdometry
+from pose_estimation import PoseEstimation
 from drone_mavlink import DroneMavlink
 
 # Set the process priority to high (requires root privileges)
@@ -14,7 +14,7 @@ try:
 except PermissionError:
     pass
 
-async def run_send_position(drone_mavlink: DroneMavlink, visual_odometry: VisualOdometry, height: int, width: int):
+async def run_send_position(drone_mavlink: DroneMavlink, pose_estimation: PoseEstimation, height: int, width: int):
 
     print("Camera initialize...")
     picam2 = Picamera2()
@@ -51,8 +51,8 @@ async def run_send_position(drone_mavlink: DroneMavlink, visual_odometry: Visual
         request.release()
         # =======
 
-        ids, corners = visual_odometry.process_frame(gray, grayConvert=False)
-        coordinates, angles, cov_matrix = visual_odometry.get_position(gray, corners, ids)
+        ids, corners = pose_estimation.process_frame(gray, grayConvert=False)
+        coordinates, angles, cov_matrix = pose_estimation.get_position(gray, corners, ids)
         
         asyncio.run_coroutine_threadsafe(
             drone_mavlink.update_position(sensor_timestamp_us, coordinates, angles, cov_matrix),
@@ -83,7 +83,7 @@ if __name__ == "__main__":
         dtype=np.float32)
     dist_coeff = np.array([-3.86314231e-01,  4.79606396e-01, -1.66928451e-03,  3.68820236e-04, -7.73846826e-01], dtype=np.float32)
     
-    visual_odometry = VisualOdometry(marker_type, camera_matrix, show_video=False, show_terminal=True,  marker_info_path="src/marker_info/aruco_floor.json", dist_coeff=dist_coeff)
+    pose_estimation = PoseEstimation(marker_type, camera_matrix, show_video=False, show_terminal=True,  marker_info_path="src/marker_info/aruco_floor.json", dist_coeff=dist_coeff)
     drone_mavlink = DroneMavlink(DRONE_ADDRESS)
 
-    asyncio.run(run_send_position(drone_mavlink, visual_odometry, HEIGHT, WIDTH))
+    asyncio.run(run_send_position(drone_mavlink, pose_estimation, HEIGHT, WIDTH))
