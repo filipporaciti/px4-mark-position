@@ -189,8 +189,8 @@
 \prefacesection{Sommario}
 La localizzazione è un aspetto in robotica di fondamentale importanza per lo sviluppo di veicoli autonomi. Una delle tecnologie maggiormente utilizzate è l'uso di sistemi di geolocalizzazione, come il GNSS o il GPS. Questo tipo di tecnologia ha delle limitazioni, in termini di precisione e della possibilità di inutilizzo sotto certe condizioni. \\
 È proprio a partire da queste limitazioni che sono nate varie soluzioni, con lo scopo di sostituire la geolocalizzazione con sistemi alternativi di localizzazione. \\
-La soluzione proposta in questa tesi è quella di montare una camera sul drone che osservi l'ambiente e che cerchi dei marker fiduciali, con lo scopo di analizzarli attraverso la Marker-based Pose Estimation (MPE) e calcolare la posizione e l'orientamento del drone nell'ambiente in cui si trova. Inoltre, per eseguire missioni in autonomia senza dipendere dal sistema del flight controller, è stato creato un programma specifico che permette di avere una maggior flessibilità nella loro gestione.\\
-L'architettura dell'UAV è composta dal flight controller, che gestisce il volo e la stima dello stato, e da un companion computer dotato di camera, responsabile dell'esecuzione degli algoritmi della MPE tramite marker ArUco e della missione.\\
+La soluzione proposta in questa tesi è quella di montare una camera sul drone che osservi l'ambiente e che cerchi dei marker fiduciali, con lo scopo di analizzarli attraverso la Marker-based Pose Estimation (MPE) e calcolare la posizione e l'orientamento del drone nell'ambiente in cui si trova. Inoltre, per eseguire missioni in autonomia senza dipendere dal sistema del Flight Controller, è stato creato un programma specifico che permette di avere una maggior flessibilità nella loro gestione.\\
+L'architettura dell'UAV è composta dal Flight Controller, che gestisce il volo e la stima dello stato, e da un Companion Computer dotato di camera, responsabile dell'esecuzione degli algoritmi della MPE tramite marker ArUco e della missione.\\
 Il sistema è stato sviluppato, implementato e sperimentato prima all'interno di un sistema di simulazione di volo; successivamente, il software è stato adattato per il sistema reale e ne sono stati eseguiti i test. Il sistema si è dimostrato in grado di eseguire una missione autonoma in modo stabile, affidabile e preciso.
 
 %
@@ -230,7 +230,7 @@ Il sistema è stato sviluppato, implementato e sperimentato prima all'interno di
 
 
 \appendix
-%\chapter{ciao}
-%\chapter{ciao2}
+\include{appendice/parametri_sim}
+\include{appendice/parametri_real}
 
 \end{document}

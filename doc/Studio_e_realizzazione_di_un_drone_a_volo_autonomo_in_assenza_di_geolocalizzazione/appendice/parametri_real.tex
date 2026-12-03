@@ -1,0 +1,20 @@
+\chapter{Parametri drone reale}
+\label{app:param_real}
+
+\subsubsection{Parametri}
+Come già visto nel caso del simulatore (App. \ref{app:param_sim}), anche nel drone reale si devono cambiare alcuni dei parametri di default per poter utilizzare il sistema correttamente. Di seguito ne sono elencati i principali:
+\begin{itemize}
+	\item EKF2\_EV\_DELAY = \SI{150}{\milli\second}
+	\item EKF2\_EV\_CTRL = 11 (horizontal position, vertical position, yaw) $\rightarrow$ abilita la VO.
+	\item EKF2\_GPS\_CHECK = 0
+	\item EKF2\_GPS\_CTRL = 0
+	\item SYS\_HAS\_GPS = Disable
+	\item EKF2\_HGT\_REF = Vision
+	\item EKF2\_EV\_POS\_X = \SI{0.020}{\meter}
+	\item EKF2\_EV\_POS\_Z = \SI{0.060}{\meter}
+	\item MPC\_Z\_P = 1.50 $\rightarrow$ anche in questo caso è stato aumentato per far alzare il drone con più decisione, e quindi diminuire la probabilità di non riuscire a trovare il marker in fase di decollo.
+	\item MAV\_1\_CONFIG = TELEM 2
+	\item SDLOG\_PROFILE = 1155 $\rightarrow$ permette di definire quali informazioni registrare nel file di log, incluse quelle relative alla VO.
+\end{itemize} 
+Il parametro EKF2\_EV\_DELAY è stato calcolato utilizzando lo stesso metodo descritto in precedenza (App. \ref{app:param_sim}), analizzando i log ed eseguendo una media dei valori trovati. \\
+Infine, a differenza del simulatore, nel drone reale è necessario calibrare tutti i sensori per ottenere dei risultati più precisi, anche più di una volta a sessione. Questo accade perché sensori come l'IMU tendono a perdere la calibrazione con il passare del tempo e dell'uso.

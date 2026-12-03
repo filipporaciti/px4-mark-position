@@ -1,0 +1,24 @@
+\chapter{Parametri drone simulato}
+\label{app:param_sim}
+
+\subsubsection{Parametri}
+Il firmware PX4 Autopilot permette di configurare il comportamento del drone modificandone i parametri\footnote{\url{https://docs.px4.io/main/en/advanced_config/parameter_reference}}. Durante gli esperimenti, sono stati cambiati alcuni di questi dal loro valore di default, per adattarli alle necessità del sistema. In particolare, sono stati modificati i valori relativi al GPS, VO, filtro di Kalman e quelli relativi al movimento. Di seguito la lista dei parametri principali che sono stati modificati:
+\begin{itemize}
+	\item EKF2\_EV\_DELAY = \SI{20}{\milli\second}
+	\item EKF2\_EV\_CTRL = 11 (horizontal position, vertical position, yaw) $\rightarrow$ abilita la VO.
+	\item EKF2\_GPS\_CHECK = 0
+	\item EKF2\_GPS\_CTRL = 0
+	\item SIM\_GPS\_USED = 0
+	\item SYS\_HAS\_GPS = Disable
+	\item EKF2\_HGT\_REF = Vision
+	\item MPC\_Z\_P = 1.50 $\rightarrow$ è stato aumentato per far alzare il drone con più decisione. La fase di decollo rappresenta un momento critico del volo, dato che il sistema non riesce a vedere dei marker per un periodo di tempo e rischia di derivare verso una direzione non voluta, il che porta a molte problematiche. Facendo alzare il drone con più decisione, la probabilità che ciò accada viene ampiamente ridotta.
+	\item SDLOG\_PROFILE = 131 $\rightarrow$ permette di definire quali informazioni registrare nel file di log, incluse quelle relative alla VO.
+\end{itemize} 
+Un parametro fondamentale che merita un approfondimento riguarda il calcolo del valore EKF2\_EV\_DELAY\footnote{\url{https://docs.px4.io/main/en/ros/external_position_estimation\#tuning-EKF2_EV_DELAY}}. Esso corrisponde alla differenza di tempo (in millisecondi) tra la stima della MPE e quella dell'IMU, e si può trovare osservando i log. Ad esempio, in Fig. \ref{fig:sim_ev_delay} è rappresentata dalla freccia rossa, e corrisponde a \SI{20}{\milli\second}.
+
+\begin{figure}[!htbp]
+	\centering
+	\includegraphics[width = 1\textwidth, trim={0 0 0 0}, clip]{immagini/sim_ev_delay.png}
+	\caption{Grafico log del simulatore che confronta il roll della MPE e quello dell'IMU per il calcolo del parametro EKF2\_EV\_DELAY.}
+	\label{fig:sim_ev_delay}
+\end{figure}

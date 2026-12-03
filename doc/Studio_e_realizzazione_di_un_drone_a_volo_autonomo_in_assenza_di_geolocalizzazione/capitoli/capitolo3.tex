@@ -10,48 +10,49 @@ Dall'analisi eseguita precedentemente, il drone deve possedere queste caratteris
 \end{itemize}
 
 \section{Architettura hardware del sistema}
-L'analisi dei requisiti del sistema mostrano che il solo flight controller non è sufficiente per raggiungere gli obiettivi prefissati. Il suo scopo infatti è quello di gestire il volo ed eseguire gli algoritmi di stima dello stato in modo da far volare il drone nel modo più fluido e controllato possibile.\\
+\label{sec:archi:hw}
+L'analisi dei requisiti del sistema mostrano che il solo Flight Controller non è sufficiente per raggiungere gli obiettivi prefissati. Il suo scopo infatti è quello di gestire il volo ed eseguire gli algoritmi di stima dello stato in modo da far volare il drone nel modo più fluido e controllato possibile.\\
 Questo significa che è necessaria un’unità di elaborazione separata che si occupi dei calcoli della MPE e di gestione della missione. Sono state proposte due possibili soluzioni:
 \begin{itemize}
-	\item ground station: prevede di mantenere tutta la computazione su una infrastruttura di terra. Offre il vantaggio di una maggiore capacità di calcolo, ma al netto di restrizioni dovute dalla trasmissione e latenza delle informazioni inviate.
-	\item companion computer: consente di avere tutta la computazione a bordo del drone. Risolve il problema delle restrizioni di trasmissione e latenza del sistema ground station, con il contro di dover trasportare un carico aggiuntivo a bordo del drone, ridotte capacità di calcolo e un consumo di energia aggiuntivo.
+	\item Ground Station: prevede di mantenere tutta la computazione su una infrastruttura di terra. Offre il vantaggio di una maggiore capacità di calcolo, ma al netto di restrizioni dovute dalla trasmissione e latenza delle informazioni inviate.
+	\item Companion Computer: consente di avere tutta la computazione a bordo del drone. Risolve il problema delle restrizioni di trasmissione e latenza del sistema ground station, con il contro di dover trasportare un carico aggiuntivo a bordo del drone, ridotte capacità di calcolo e un consumo di energia aggiuntivo.
 \end{itemize}
 
-\subsection{Companion computer}
+\subsection{Companion Computer}
 \label{sec:archi:computer}
 La seconda soluzione si è rivelata la migliore per il raggiungimento degli obiettivi, poiché risulta più affidabile considerando che l'unità di elaborazione si trova direttamente a bordo del drone, evitando in questo modo eventuali perdite di segnale che porterebbero il sistema a diventare `cieco`. Questa scelta obbliga il drone a dover trasportare un carico aggiuntivo, quindi a diminuire la propria autonomia di volo; inoltre, l'unità di elaborazione avrà una minor capacità di calcolo rispetto alla ground station.\\
 La ground station è stata mantenuta per poter inizializzare ed eseguire il software per la missione.\\\\
-La scelta è ricaduta sull'utilizzo di un Raspberry Pi 3B\footnote{\url{https://www.raspberrypi.com/products/raspberry-pi-3-model-b/}}, un computer di piccole dimensioni compatibile con Linux, quindi in grado di eseguire gli stessi script usati nel simulatore; una CPU con architettura ARM, che permette di avere consumi e temperature contenute; un modulo Wi-Fi, per potersi collegare al terminale della scheda senza cavi; GPIO e Camera Serial Interface (CSI), che consente di connettersi al flight controller attraverso la porta seriale e di installare una camera. \\
+La scelta è ricaduta sull'utilizzo di un Raspberry Pi 3B\footnote{\url{https://www.raspberrypi.com/products/raspberry-pi-3-model-b/}}, un computer di piccole dimensioni compatibile con Linux, quindi in grado di eseguire gli stessi script usati nel simulatore; una CPU con architettura ARM, che permette di avere consumi e temperature contenute; un modulo Wi-Fi, per potersi collegare al terminale della scheda senza cavi; GPIO e Camera Serial Interface (CSI), che consente di connettersi al Flight Controller attraverso la porta seriale e di installare una camera. \\
 Un'altra possibile soluzione potrebbe essere l'utilizzo di microcontrollori, ad esempio Arduino. Questi tipi di sistemi offrono il vantaggio di un minor consumo di energia e temperature ridotte, al netto di risorse molto limitate, insufficienti per il raggiungimento dell'obiettivo.\\
-Per alimentare la scheda viene usato un modulo step-down adeguato, che abbassa la tensione della batteria del drone a quella corretta di alimentazione del Raspberry Pi. Un'altra opzione sarebbe quella di utilizzare la corrente fornita direttamente dal flight controller, ma per evitare sovraccarichi è stata scartata.
+Per alimentare la scheda viene usato un modulo step-down adeguato, che abbassa la tensione della batteria del drone a quella corretta di alimentazione del Raspberry Pi. Un'altra opzione sarebbe quella di utilizzare la corrente fornita direttamente dal Flight Controller, ma per evitare sovraccarichi è stata scartata.
 \subsection{Flight controller}
 \label{sec:archi:controller}
-La scelta del firmware per il flight controller si è incentrata tra due candidati: PX4 Autopilot e ArduPilot.\\
+La scelta del firmware per il Flight Controller si è incentrata tra due candidati: PX4 Autopilot e ArduPilot.\\
 Entrambe sono alternative valide e supportano tutte le funzionalità necessarie per il raggiungimento degli obiettivi prefissati. \\
-Il motivo per cui è stato scelto PX4 Autopilot è stato l'utilizzo di mavsdk\footnote{\url{https://mavsdk.mavlink.io/main/en/index.html}}, un insieme di librerie scritte in vari linguaggi di programmazione per la gestione del collegamento con il flight controller attraverso il protocollo MAVLink\footnote{\url{https://mavlink.io/en/}}, un sistema di comunicazione di tipo publish-subscribe e punto-punto molto leggero usato in ambito droni. Inoltre, mavsdk è compatibile con ArduPilot ma costruito per essere utilizzato su PX4.\\
-L'hardware scelto è Holybro Pixhawk 6C Mini\footnote{\url{https://docs.px4.io/main/en/flight_controller/pixhawk6c_mini}}, un flight controller molto utilizzato nei laboratori di ricerca e in ambito accademico, compatibile con il firmware PX4 Autopilot.
+Il motivo per cui è stato scelto PX4 Autopilot è stato l'utilizzo di mavsdk\footnote{\url{https://mavsdk.mavlink.io/main/en/index.html}}, un insieme di librerie scritte in vari linguaggi di programmazione per la gestione del collegamento con il Flight Controller attraverso il protocollo MAVLink\footnote{\url{https://mavlink.io/en/}}, un sistema di comunicazione di tipo publish-subscribe e punto-punto molto leggero usato in ambito droni. Inoltre, mavsdk è compatibile con ArduPilot ma costruito per essere utilizzato su PX4.\\
+L'hardware scelto è Holybro Pixhawk 6C Mini\footnote{\url{https://docs.px4.io/main/en/flight_controller/pixhawk6c_mini}}, un Flight Controller molto utilizzato nei laboratori di ricerca e in ambito accademico, compatibile con il firmware PX4 Autopilot.
 \subsection{QGroundControl}
-La configurazione e il monitoraggio del drone sono affidati al software QGroundControl\footnote{\url{https://qgroundcontrol.com/}}, scelto per la sua integrazione con PX4 Autopilot. Esso permette di interagire con il flight controller attraverso il protocollo MAVLink. \\
-Il software è stato utilizzato per configurare i parametri del flight controller, verificare lo stato del drone, scaricare i log generati e infine controllare il drone (armarlo, muoverlo attraverso i joystick, cambiare modalità, \ldots).\\\\\\
+La configurazione e il monitoraggio del drone sono affidati al software QGroundControl\footnote{\url{https://qgroundcontrol.com/}}, scelto per la sua integrazione con PX4 Autopilot. Esso permette di interagire con il Flight Controller attraverso il protocollo MAVLink. \\
+Il software è stato utilizzato per configurare i parametri del Flight Controller, verificare lo stato del drone, scaricare i log generati e infine controllare il drone (armarlo, muoverlo attraverso i joystick, cambiare modalità, \ldots).\\\\\\
 La Fig. \ref{fig:schema_generale} mostra uno schema generale del sistema insieme ai vari collegamenti tra i vari componenti. Osservando la figura, è possibile notare che il radiocomando è presente nell'architettura generale del sistema; questo perché consente di prendere il controllo del drone nel caso in cui si presentino anomalie durante il volo. È stato principalmente usato durante la fase di sviluppo e nei primi test sperimentali.
 \begin{figure}[!tbhp]
 	\centering
-	\includegraphics[width=0.8\textwidth, trim={0 0 0 0}, clip]{immagini/schema_generale.png}
+	\includegraphics[width=1\textwidth, trim={0 0 0 0}, clip]{immagini/schema_generale.png}
 	\caption{Schema generale dell'architettura hardware del sistema.}
 	\label{fig:schema_generale}
 \end{figure}
 
 \section{Architettura software del sistema}
 \label{sec:archi:software}
-Il software è stato organizzato sviluppando due classi principali; una per l'elaborazione visiva (\texttt{PoseEstimation}) e l'altra (\texttt{DroneMavlink}) per gestire la comunicazione e la missione tra il companion computer e il flight controller. In questo modo il codice risulta più modulare e rende più semplice lo sviluppo e la manutenzione; inoltre permette di separare le due principali responsabilità del software: il calcolo della stima di posizione e orientamento attraverso la visione artificiale e  l'invio di istruzioni e informazioni al flight controller. \\
+Il software è stato organizzato sviluppando due classi principali; una per l'elaborazione visiva (\texttt{PoseEstimation}) e l'altra (\texttt{DroneMavlink}) per gestire la comunicazione e la missione tra il Companion Computer e il Flight Controller. In questo modo il codice risulta più modulare e rende più semplice lo sviluppo e la manutenzione; inoltre permette di separare le due principali responsabilità del software: il calcolo della stima di posizione e orientamento attraverso la visione artificiale e  l'invio di istruzioni e informazioni al Flight Controller. \\
 Nei seguenti paragrafi vengono presentati la struttura e i vari collegamenti tra i diversi moduli software; inoltre, vengono presentate in modo più approfondito le soluzioni agli obiettivi descritti nel paragrafo \ref{sec:problema:obiettivo}. \\ \\
 È possibile visualizzare tutti gli script creati e la struttura del sistema su GitHub\footnote{\url{https://github.com/filipporaciti/px4-mark-position}}.
 
 \subsection{Struttura generale: i moduli funzionali}
 Nella Fig. \ref{fig:schema_software} è schematizzata la struttura generale del software di controllo di volo. Come spiegato precedentemente, i componenti principali sono due classi, \texttt{PoseEstimation} e \texttt{DroneMavlink}. \\
-Il task Python che si occupa dell'esecuzione della MPE (\texttt{send\_position.py}) ha vari compiti: si occupa di acquisire il frame dalla camera; successivamente, l'immagine viene elaborata con l'obiettivo di rilevare tutti i marker presenti e calcolare tutti i dati necessari per la MPE (Sec. \ref{sec:archi:mpe}). I risultati ottenuti vengono successivamente inviati al flight controller, utilizzando il protocollo MAVLink.\\
+Il task Python che si occupa dell'esecuzione della MPE (\texttt{send\_position.py}) ha vari compiti: si occupa di acquisire il frame dalla camera; successivamente, l'immagine viene elaborata con l'obiettivo di rilevare tutti i marker presenti e calcolare tutti i dati necessari per la MPE (Sec. \ref{sec:archi:mpe}). I risultati ottenuti vengono successivamente inviati al Flight Controller, utilizzando il protocollo MAVLink.\\
 La gestione della missione viene invece affidata a un altro task (\texttt{mission.py}). Esso si occupa di recuperare la missione ed eseguirla, richiamando una funzione progettata ad hoc.\\
-Infine, per evitare conflitti di concorrenza nell'utilizzare il protocollo MAVLink sullo stesso canale seriale è stato creato un unico processo Python (\texttt{position\_mission.py}) che permette di eseguire i task descritti precedentemente, utilizzando un'unica istanza dell'oggetto \texttt{DroneMavlink} per la comunicazione con il flight controller.
+Infine, per evitare conflitti di concorrenza nell'utilizzare il protocollo MAVLink sullo stesso canale seriale è stato creato un unico processo Python (\texttt{position\_mission.py}) che permette di eseguire i task descritti precedentemente, utilizzando un'unica istanza dell'oggetto \texttt{DroneMavlink} per la comunicazione con il Flight Controller.
 
 \begin{figure}[!tbhp]
 	\centering
@@ -61,9 +62,9 @@ Infine, per evitare conflitti di concorrenza nell'utilizzare il protocollo MAVLi
 \end{figure}
 
 \section{Mission}
-La gestione della missione autonoma del drone è stata implementata utilizzando la modalità Offboard di PX4\footnote{\url{https://docs.px4.io/main/en/flight_modes/offboard}}, controllata attraverso il protocollo MAVLink. Un'alternativa sarebbe quella di utilizzare il sistema di gestione della missione coordinato dal flight controller attraverso QGroundControl, definendo e caricando direttamente su di esso una sequenza di waypoint da raggiungere. In questo caso, il controllore di volo gestisce autonomamente la missione, senza la necessità di un companion computer. \\ \\
-La scelta della modalità Offboard è stata dettata dal maggior controllo che offre sulla logica della missione. A differenza delle missioni predefinite, questa modalità permette a un programma esterno di inviare continuamente delle coordinate tridimensionali da raggiungere al flight controller, consentendo una gestione personalizzata della missione e definendo condizioni specifiche per il raggiungimento di ogni singolo target. \\
-Anche in questo caso la missione è composta da una lista ordinata di target, ciascuno con le proprie caratteristiche. Il software si occupa di gestire le diverse fasi della missione, dall'avvio fino al completamento, verificando il corretto raggiungimento dei target secondo le loro caratteristiche e gestendo il passaggio da un punto all'altro.
+La gestione della missione autonoma del drone è stata implementata utilizzando la modalità Offboard di PX4\footnote{\url{https://docs.px4.io/main/en/flight_modes/offboard}}, controllata attraverso il protocollo MAVLink. Un'alternativa sarebbe quella di utilizzare il sistema di gestione della missione coordinato dal Flight Controller attraverso QGroundControl, definendo e caricando direttamente su di esso una sequenza di waypoint da raggiungere. In questo caso, il controllore di volo gestisce autonomamente la missione, senza la necessità di un Companion Computer. \\ \\
+La scelta della modalità Offboard è stata dettata dal maggior controllo che offre sulla logica della missione. A differenza delle missioni predefinite, questa modalità permette a un programma esterno di inviare continuamente delle coordinate tridimensionali da raggiungere al Flight Controller, consentendo una gestione personalizzata della missione e definendo condizioni specifiche per il raggiungimento di ogni singolo Target. \\
+Anche in questo caso la missione è composta da una lista ordinata di Target, ciascuno con le proprie caratteristiche. Il software si occupa di gestire le diverse fasi della missione, dall'avvio fino al completamento, verificando il corretto raggiungimento dei Target secondo le loro caratteristiche e gestendo il passaggio da un punto all'altro.
 
 \subsection{Architettura di una mission}
 La missione viene eseguita interamente dalla classe \texttt{DroneMavlink}. All'interno essa utilizza il modulo \texttt{mavsdk}\footnote{\url{http://mavsdk-python-docs.s3-website.eu-central-1.amazonaws.com/}}, un insieme di librerie che permettono di comunicare con i sistemi che utilizzano il protocollo MAVLink. \\
@@ -85,12 +86,12 @@ La classe \texttt{DroneMavlink} contiene una funzione che permette di eseguire u
 		]
 	}
 \end{lstlisting}
-Il compito di questa funzione è quello di gestire tutte le fasi principali della missione. In ordine, si occupa di inizializzare il collegamento con il flight controller; fa dei controlli pre-volo e attende finché il sistema non ha tutti i requisiti per decollare; avvia la modalità Offboard di PX4; fa decollare il drone, impostando come target un parametro di default presente nella classe \texttt{DroneMavlink}; successivamente vengono iterati e impostati come obiettivo tutti i target, uno ad uno; infine viene cambiata la modalità del drone da Offboard a Land, che permette di far atterrare il drone e di disarmarlo in automatico. \\
-Non è stata utilizzata la modalità Takeoff di PX4 per la fase di decollo perché, con la soluzione implementata in questo sistema, è possibile sfruttare tutti i vantaggi di personalizzazione dei target anche durante questa fase.
+Il compito di questa funzione è quello di gestire tutte le fasi principali della missione. In ordine, si occupa di inizializzare il collegamento con il Flight Controller; fa dei controlli pre-volo e attende finché il sistema non ha tutti i requisiti per decollare; avvia la modalità Offboard di PX4; fa decollare il drone, impostando come target un Target di default presente nella classe \texttt{DroneMavlink}; successivamente vengono iterati e impostati come obiettivo tutti i Target, uno ad uno; infine viene cambiata la modalità del drone da Offboard a Land, che permette di far atterrare il drone e di disarmarlo in automatico. \\
+Non è stata utilizzata la modalità Takeoff di PX4 per la fase di decollo perché, con la soluzione implementata in questo sistema, è possibile sfruttare tutti i vantaggi di personalizzazione dei Target anche durante questa fase.
 
-\subsection{Tipologie di target}
+\subsection{Tipologie di Target}
 \label{sec:archi:target}
-Nel formato di descrizione della missione, un target è un punto tridimensionale definito nel sistema di riferimento solidale con la mappa dei marker fissati a pavimento, e rappresenta un obiettivo che il sistema deve raggiungere. La modalità di esecuzione dello spostamento, al fine di raggiungere questo obiettivo, può avere comportamenti differenti in base a come viene configurato. \\
+Nel formato di descrizione della missione, un Target è un punto tridimensionale definito nel sistema di riferimento solidale con la mappa dei marker fissati a pavimento, e rappresenta un obiettivo che il sistema deve raggiungere. La modalità di esecuzione dello spostamento, al fine di raggiungere questo obiettivo, può avere comportamenti differenti in base a come viene configurato. \\
 A tal fine, è stata appositamente creata una funzione che si occupa di gestire la fase di spostamento, con i relativi comportamenti attesi dal drone. Essa riceve come parametro un \texttt{Target} (Lst. \ref{lst:target})
 \begin{lstlisting}[style=pythonstyle, caption={Elementi che compongono un Target}, label={lst:target}]
 class Target(NamedTuple):
@@ -107,16 +108,16 @@ Ognuno di essi presenta vari parametri, alcuni opzionali e altri no:
 	\item {\em north\_m, east\_m, down\_m} (obbligatori): indicano le coordinate NED della posizione dell'obiettivo che si vuole raggiungere, rispetto al sistema di riferimento locale. La posizione è espressa in metri.
 	\item {\em yaw\_deg} (opzionale): esprime l'angolo yaw desiderato in gradi. Il valore di default è 0.
 	\item {\em hover\_time\_ms} (opzionale): indica il tempo di attesa del drone, dopo aver correttamente raggiunto l'obiettivo corrente, prima di passare al prossimo obiettivo. Viene espresso in millisecondi. Il valore di default è 0.
-	\item {\em vel\_m\_s} (opzionale): esprime il modulo della velocità che l'UAV manterrà fino al raggiungimento del target o in prossimità di esso, espressa in metri al secondo. Il suo valore di default è null, e indica che non è stata impostata una velocità fissa.
-	\item {\em expiration\_time\_s} (opzionale): indica il tempo dopo il quale il target in corso scade. La velocità del drone viene impostata in modo tale che l'UAV possa raggiungere il target nel tempo prestabilito. È espresso in secondi. Il suo valore di default è null, e indica che non è stato impostato un tempo di scadenza.
+	\item {\em vel\_m\_s} (opzionale): esprime il modulo della velocità che l'UAV manterrà fino al raggiungimento del Target o in prossimità di esso, espressa in metri al secondo. Il suo valore di default è null, e indica che non è stata impostata una velocità fissa.
+	\item {\em expiration\_time\_s} (opzionale): indica il tempo dopo il quale il Target in corso scade. La velocità del drone viene impostata in modo tale che l'UAV possa raggiungere il Target nel tempo prestabilito. È espresso in secondi. Il suo valore di default è null, e indica che non è stato impostato un tempo di scadenza.
 \end{itemize}
-Successivamente vengono approfonditi i parametri che definiscono come il target deve essere raggiunto secondo le modalità hoverpoint e waypoint, descritti nella Sec. \ref{sec:problema:missione}.
+Successivamente vengono approfonditi i parametri che definiscono come il Target deve essere raggiunto secondo le modalità hoverpoint e waypoint, descritti nella Sec. \ref{sec:problema:missione}.
 \subsubsection{Hoverpoint}
-Questa modalità permette al drone di raggiungere il target e di attendere il suo stazionamento. La posizione desiderata viene definita dalle tre coordinate \texttt{north\_m}, \texttt{east\_m} e \texttt{down\_m}, espresse nel sistema di riferimento NED (Sec. \ref{sez:archi:vo:pos}).\\ \\
+Questa modalità permette al drone di raggiungere il Target e di attendere il suo stazionamento. La posizione desiderata viene definita dalle tre coordinate \texttt{north\_m}, \texttt{east\_m} e \texttt{down\_m}, espresse nel sistema di riferimento NED (Sec. \ref{sez:archi:vo:pos}).\\ \\
 Nella Fig. \ref{fig:diag_flusso_hoverpoint} è presente lo schema che descrive il funzionamento base di questa modalità. La prima istruzione che viene inviata al drone è quella di raggiungere un certo obiettivo, impostando correttamente la posizione NED e l'angolo yaw desiderato. Successivamente, vengono monitorate in sequenza posizione, velocità e yaw per vedere quando il drone converge verso il suo obiettivo, seguendo le tolleranze impostate nella classe \texttt{DroneMavlink}.
 
 \subsubsection{Waypoint}
-La modalità waypoint consente di raggiungere un obiettivo senza doversi fermare. È possibile creare un target che venga raggiunto in questa modalità impostando uno dei due parametri \texttt{expiration\_time\_s} o \texttt{vel\_m\_s}. Essi indicano direttamente o indirettamente la velocità di transito desiderata e per quanto tempo mantenerla.  \\ \\
+La modalità waypoint consente di raggiungere un obiettivo senza doversi fermare. È possibile creare un Target che venga raggiunto in questa modalità impostando uno dei due parametri \texttt{expiration\_time\_s} o \texttt{vel\_m\_s}. Essi indicano direttamente o indirettamente la velocità di transito desiderata e per quanto tempo mantenerla.  \\ \\
 Nella Fig. \ref{fig:diag_flusso_waypoint} è rappresentato un diagramma di flusso del funzionamento base della modalità waypoint. Le parti che meritano un approfondimento sono due: il secondo blocco di decisione, nel quale vengono separati i vari calcoli delle velocità nei casi in cui si utilizza \texttt{expiration\_time\_s} da quello di \texttt{vel\_m\_s}; e l'ultimo blocco di istruzioni, dove viene dato il comando di impostare le coordinate NED della posizione.
 
 \begin{figure}[!htbp]
@@ -124,22 +125,22 @@ Nella Fig. \ref{fig:diag_flusso_waypoint} è rappresentato un diagramma di fluss
 	\begin{subfigure}[b]{0.30\textwidth}
 		\centering
 		\includegraphics[width=\textwidth, trim={0 0 0 0}, clip]{immagini/diagramma_flusso_hoverpoint.png}
-		\caption{Diagramma di flusso della modalità hoverpoint di un target.}
+		\caption{Diagramma di flusso della modalità hoverpoint di un Target.}
 		\label{fig:diag_flusso_hoverpoint}
 	\end{subfigure}
 	\hfill % Crea lo spazio orizzontale tra le due immagini
 	\begin{subfigure}[b]{0.54\textwidth}
 		\centering
 		\includegraphics[width=\textwidth, trim={0 0 0 0}, clip]{immagini/diagramma_flusso_waypoint.png}
-		\caption{Diagramma di flusso della modalità waypoint di un target.}
+		\caption{Diagramma di flusso della modalità waypoint di un Target.}
 		\label{fig:diag_flusso_waypoint}
 	\end{subfigure}
-	\caption{Diagrammi di flusso delle due modalità di target: hoverpoint e waypoint.}
+	\caption{Diagrammi di flusso delle due modalità di Target: hoverpoint e waypoint.}
 	\label{fig:diag_flusso}
 \end{figure}
 
 \paragraph{expiration\_time\_s} Corrisponde al tempo desiderato nel quale l'obiettivo deve essere raggiunto, adattando la velocità di transito di conseguenza. \\
-Avendo imposto il tempo desiderato ($t_\mathrm{exp\_time}$) e conoscendo la distanza NED con il nuovo target ($\begin{bmatrix} \Delta N & \Delta E & \Delta D \end{bmatrix}^T$), la velocità per ogni coordinata corrisponde a:
+Avendo imposto il tempo desiderato ($t_\mathrm{exp\_time}$) e conoscendo la distanza NED con il nuovo Target ($\begin{bmatrix} \Delta N & \Delta E & \Delta D \end{bmatrix}^T$), la velocità per ogni coordinata corrisponde a:
 \[
 \begin{bmatrix}
 	v_N \\
@@ -156,7 +157,7 @@ Avendo imposto il tempo desiderato ($t_\mathrm{exp\_time}$) e conoscendo la dist
 \end{bmatrix}
 \]
 
-\paragraph{vel\_m\_s} Rappresenta il modulo della velocità di transito desiderata ($v_\mathrm{target}$), che andrà scomposta nelle tre componenti NED in modo proporzionale alla direzione di movimento verso il target. \\
+\paragraph{vel\_m\_s} Rappresenta il modulo della velocità di transito desiderata ($v_\mathrm{target}$), che andrà scomposta nelle tre componenti NED in modo proporzionale alla direzione di movimento verso il Target. \\
 Per calcolare le velocità scomposte, bisogna innanzitutto calcolare la distanza:
 \[
 d =
@@ -166,7 +167,7 @@ d =
 	\Delta D^2
 }
 \]
-Definiamo il vettore $\Delta p$, che indica la distanza NED con il nuovo target:
+Definiamo il vettore $\Delta p$, che indica la distanza NED con il nuovo Target:
 \[
 \Delta p =
 \begin{bmatrix}
@@ -190,18 +191,18 @@ Successivamente, la velocità NED si può calcolare in questo modo:
 =
 v_\mathrm{target}\cdot \hat{u}
 \]
-L'altro parametro necessario per il sistema è $t_\mathrm{exp\_time}$, ovvero il tempo necessario per raggiungere il target, che sarà quindi:
+L'altro parametro necessario per il sistema è $t_\mathrm{exp\_time}$, ovvero il tempo necessario per raggiungere il Target, che sarà quindi:
 \[
 t_\mathrm{exp\_time} = \frac{d}{v_\mathrm{target}}
 \]
 
-\paragraph{Comando posizione finale} Il comando \texttt{set\_velocity\_ned} imposta la velocità lungo i tre assi del sistema di riferimento NED del drone, il quale quindi non si arresterebbe mai. Per questo motivo è necessario terminare ogni fase di esecuzione del target waypoint con un comando finale di posizione NED di destinazione, in modo da fermare il drone nella posizione desiderata e non superare le coordinate NED del target. 
+\paragraph{Comando posizione finale} Il comando \texttt{set\_velocity\_ned} imposta la velocità lungo i tre assi del sistema di riferimento NED del drone, il quale quindi non si arresterebbe mai. Per questo motivo è necessario terminare ogni fase di esecuzione del Target waypoint con un comando finale di posizione NED di destinazione, in modo da fermare il drone nella posizione desiderata e non superare le coordinate NED del Target. 
 
 \section{Marker-based Pose Estimation}
 \label{sec:archi:mpe}
 La Marker-based Pose Estimation (MPE) è una tecnica di visione artificiale per la stima di posizione e orientamento mediante marker di un sistema robotico attraverso l'analisi delle immagini.\\
 L'architettura della MPE può essere suddivisa in due parti: software e hardware. In questa sezione vengono affrontati entrambi gli aspetti, approfondendo l'architettura nel drone reale. \\ \\
-La struttura algoritmica del processo di Marker-based Pose Estimation è schematizzata in Fig. \ref{fig:diag_flusso_frame_an}. La procedura inizia con l'acquisizione dell'immagine dalla camera (Sec. \ref{sec:vo:cattura_frame}). Successivamente, viene analizzato il frame con l'obiettivo di trovare tutti i marker presenti al suo interno, per poi applicare la funzione \texttt{solvePnP} di \texttt{OpenCV} che restituirà il vettore di traslazione e rotazione del marker rispetto alla camera, con i quali è possibile calcolare tutti i valori necessari per la MPE (Sec. \ref{sez:archi:vo:pos}, \ref{sez:archi:vo:posa}, \ref{sez:archi:vo:covarianza}). Infine, questi dati vengono inviati al flight controller, con lo scopo di aggiornare il suo stato interno.
+La struttura algoritmica del processo di Marker-based Pose Estimation è schematizzata in Fig. \ref{fig:diag_flusso_frame_an}. La procedura inizia con l'acquisizione dell'immagine dalla camera (Sec. \ref{sec:vo:cattura_frame}). Successivamente, viene analizzato il frame con l'obiettivo di trovare tutti i marker presenti al suo interno, per poi applicare la funzione \texttt{solvePnP} di \texttt{OpenCV} che restituirà il vettore di traslazione e rotazione del marker rispetto alla camera, con i quali è possibile calcolare tutti i valori necessari per la MPE (Sec. \ref{sez:archi:vo:pos}, \ref{sez:archi:vo:posa}, \ref{sez:archi:vo:covarianza}). Infine, questi dati vengono inviati al Flight Controller, con lo scopo di aggiornare il suo stato interno.
 \begin{figure}[!htbp]
 	\centering
 	\includegraphics[width=0.7\textwidth, trim={0 0 0 0}, clip]{immagini/diagramma_flusso_frame_analyzer.png}
@@ -211,7 +212,7 @@ La struttura algoritmica del processo di Marker-based Pose Estimation è schemat
 
 \subsection{Cattura e analisi del frame}
 \label{sec:vo:cattura_frame}
-È stato scelto il modulo Python \texttt{picamera2}\footnote{\url{https://pip-assets.raspberrypi.com/categories/652-raspberry-pi-camera-module-2/documents/RP-008156-DS-7-picamera2-manual.pdf}} per l'acquisizione dei frame dalla camera. Nella Sec. \ref{sec:vo:camera} viene approfondita la configurazione dei vari parametri della camera. In particolare, viene utilizzata la funzione \texttt{picamera2.capture\_request} in modalità asincrona, impostando il parametro \texttt{signal\_function}; in questo modo, quando il frame è disponibile, verrà automaticamente richiamata la funzione impostata nel parametro \texttt{signal\_function}, che si occuperà di elaborare il frame e inviare i dati al flight controller. \\ \\
+È stato scelto il modulo Python \texttt{picamera2}\footnote{\url{https://pip-assets.raspberrypi.com/categories/652-raspberry-pi-camera-module-2/documents/RP-008156-DS-7-picamera2-manual.pdf}} per l'acquisizione dei frame dalla camera. Nella Sec. \ref{sec:vo:camera} viene approfondita la configurazione dei vari parametri della camera. In particolare, viene utilizzata la funzione \texttt{picamera2.capture\_request} in modalità asincrona, impostando il parametro \texttt{signal\_function}; in questo modo, quando il frame è disponibile, verrà automaticamente richiamata la funzione impostata nel parametro \texttt{signal\_function}, che si occuperà di elaborare il frame e inviare i dati al Flight Controller. \\ \\
 Prima di approfondire i calcoli relativi alla posizione, orientamento e della matrice di covarianza bisogna fare una considerazione sui marker, ovvero stabilire che azione intraprendere nel caso in cui l'immagine contenga più di un marker. Le principali opzioni disponibili sono tre: analizzare tutti i marker presenti, analizzarne alcuni, oppure analizzarne uno in particolare. \\
 È stata scelta l'ultima opzione, perché consente di effettuare la MPE mantenendo una frequenza di calcolo abbastanza costante. I marker candidati vengono ordinati secondo la grandezza della propria superficie, in ordine decrescente. Il calcolo dell'area dei marker è stato eseguito utilizzando la formula dell'area di Gauss (chiamata anche Shoelace Formula o Green’s Formula)\footnote{\url{https://www.baeldung.com/cs/2d-polygon-area}}. Essa dice che date le coordinate dei vertici del poligono
 \[(x_1, y_1), (x_2, y_2) \ldots (x_n, y_n)\]
@@ -226,7 +227,7 @@ Infine, è stata aggiunta la possibilità di avere marker con dimensione diversa
 \subsection{Calcolo della posizione}
 \label{sez:archi:vo:pos}
 Durante lo sviluppo del sistema di localizzazione è stato necessario gestire la differenza tra i sistemi di riferimento; in particolare, \texttt{solvePnP} e i marker utilizzano un sistema di coordinate ENU (East-North-Up), mentre il firmware PX4 utilizza il sistema NED (North-East-Down). Nella Fig. \ref{fig:easy_idea} è possibile visualizzarne la differenza. \\\\
-Per risolvere questo problema è necessario convertire le coordinate da ENU a NED, applicando una rotazione degli assi. Osservando la Fig. \ref{fig:easy_idea}, è possibile notare che una delle combinazioni di rotazioni che si possono applicare è: 90° sull'asse Z e per 180° sull'asse Y. Quindi, sfruttando le matrici di rotazione Y e Z:
+Per risolvere questo problema è necessario convertire le coordinate da ENU a NED, applicando una rotazione degli assi. Osservando la Fig. \ref{fig:easy_idea}, è possibile notare che una delle combinazioni di rotazioni che si possono applicare è: 90° sull'asse $z$ e per 180° sull'asse $y$. Quindi, sfruttando le matrici di rotazione $y$ e $z$:
 \[
 R_y(\theta)=
 \begin{bmatrix}
@@ -309,7 +310,7 @@ R_z(\psi)=
 	0 & 0 & 1
 \end{bmatrix}
 \]
-Adottando la convenzione ZYX \cite{kriz2006euler}, la matrice di rotazione $R$ si ottiene moltiplicando le matrici di rotazione nel seguente modo:
+Adottando la convenzione $zyx$ \cite{kriz2006euler}, la matrice di rotazione $R$ si ottiene moltiplicando le matrici di rotazione nel seguente modo:
 \[
 R=R_z(\psi) \cdot R_y(\theta) \cdot R_x(\phi)=
 \]
@@ -349,25 +350,25 @@ Abbiamo trovato $R$, quindi per calcolare $R_\mathrm{NED}$ basta moltiplicarla p
 \]
 Adesso possiamo calcolare i valori di roll, pitch e yaw a partire dalla matrice $R_{NED}$.
 
-\paragraph{Calcolo roll} L'angolo roll corrisponde alla misura di rotazione del sistema attorno all'asse X. In questo caso, l'asse da considerare non è l'asse X, ma l'asse Y, perché bisogna considerare che la matrice $R_\mathrm{NED}$ rappresenta la posizione e l'orientamento in coordinate NED, non ENU. L'angolo può quindi essere calcolato trovando il valore di $\theta$:
+\paragraph{Calcolo roll} L'angolo roll corrisponde alla misura di rotazione del sistema attorno all'asse $x$. In questo caso, l'asse da considerare non è l'asse $x$, ma l'asse $y$, perché bisogna considerare che la matrice $R_\mathrm{NED}$ rappresenta la posizione e l'orientamento in coordinate NED, non ENU. L'angolo può quindi essere calcolato trovando il valore di $\theta$:
 \[
 \boxed{
 	\theta = \arcsin({R_\mathrm{NED}}_{3,1}) = \arcsin(\sin\theta)
 }
 \]
 
-\paragraph{Calcolo pitch} Sfruttando la stessa idea del calcolo del roll, si può calcolare il pitch. Esso corrisponde alla rotazione attorno all'asse Y, ma in questo caso, come spiegato precedentemente, corrisponde alla rotazione attorno all'asse X, ovvero l'angolo $\phi$. Di conseguenza:
+\paragraph{Calcolo pitch} Sfruttando la stessa idea del calcolo del roll, si può calcolare il pitch. Esso corrisponde alla rotazione attorno all'asse $y$, ma in questo caso, come spiegato precedentemente, corrisponde alla rotazione attorno all'asse $x$, ovvero l'angolo $\phi$. Di conseguenza:
 \[
 \boxed{
 	\phi = \arctan(\frac{{R_\mathrm{NED}}_{3,2}}{{R_\mathrm{NED}}_{3,3}}) = \arctan(\frac{-\cos\theta\sin\phi}{-\cos\theta\cos\phi}) = \arctan(\tan{\phi})
 }
 \]
 
-\paragraph{Calcolo yaw} Infine, è possibile calcolare lo yaw calcolando $\psi$, ovvero la rotazione attorno all'asse Z. Osservando la matrice $R_\mathrm{NED}$, possiamo notare che:
+\paragraph{Calcolo yaw} Infine, è possibile calcolare lo yaw calcolando $\psi$, ovvero la rotazione attorno all'asse $z$. Osservando la matrice $R_\mathrm{NED}$, possiamo notare che:
 \[
 \psi=\arctan(\frac{{R_\mathrm{NED}}_{1,1}}{{R_\mathrm{NED}}_{2,1}})
 \]
-Dobbiamo fare attenzione ad un piccolo dettaglio, ovvero al senso di rotazione. Nel caso di roll e pitch cambiava l'asse, mentre in questo caso cambia il senso di rotazione, sempre per lo stesso motivo. Quindi, per risolvere questo conflitto dobbiamo invertire il segno nella formula al fine di cambiare il senso di rotazione e renderlo compatibile con lo yaw del flight controller:
+Dobbiamo fare attenzione ad un piccolo dettaglio, ovvero al senso di rotazione. Nel caso di roll e pitch cambiava l'asse, mentre in questo caso cambia il senso di rotazione, sempre per lo stesso motivo. Quindi, per risolvere questo conflitto dobbiamo invertire il segno nella formula al fine di cambiare il senso di rotazione e renderlo compatibile con lo yaw del Flight Controller:
 \[
 \boxed{
 	\psi=\arctan(\frac{-{R_\mathrm{NED}}_{1,1}}{{R_\mathrm{NED}}_{2,1}})=\arctan(\frac{-\sin\psi\cos\theta}{\cos\psi\cos\theta})=\arctan(-\tan{\psi})
@@ -443,7 +444,7 @@ Nel modulo \texttt{mavsdk} la matrice di covarianza viene rappresentata attraver
 \end{bmatrix}
 \]
 La matrice originale ha $36$ valori, mentre la triangolare superiore ne ha $21$. \\ \\
-In realtà, nonostante le richieste della matrice triangolare superiore, gli unici valori effettivamente utilizzati dal flight controller sono le varianze; di conseguenza, possiamo semplificare la matrice finale fornendo solo le varianze, corrispondenti ai valori sulla diagonale, e ponendo tutti i valori fuori diagonale a zero:
+In realtà, nonostante le richieste della matrice triangolare superiore, gli unici valori effettivamente utilizzati dal Flight Controller sono le varianze; di conseguenza, possiamo semplificare la matrice finale fornendo solo le varianze, corrispondenti ai valori sulla diagonale, e ponendo tutti i valori fuori diagonale a zero:
 \[
 \boxed{
 	\mathbf{P} =
@@ -465,11 +466,11 @@ Facendo riferimento alle Fig. \ref{fig:dev_xy} \ref{fig:dev_z} \ref{fig:dev_roll
 	\item $z_0$: asse ottico $z$ in metri.
 	\item $O$: centro ottico.
 	\item $pm$: piano immagine.
-	\item $d'_x$: variazione nel piano immagine in pixel dell'asse X.
-	\item $d_x$: variazione in metri di $d'_x$ nel mondo reale dell'asse X.
+	\item $d'_x$: variazione nel piano immagine in pixel dell'asse $x$.
+	\item $d_x$: variazione in metri di $d'_x$ nel mondo reale dell'asse $x$.
 \end{itemize}
 Per calcolare una stima della deviazione standard di ciascuna variabile di stato, si stima la variazione che essa subirebbe in conseguenza di un errore di localizzazione dei vertici del marker, di entità pari a 1 pixel.
-\paragraph{Varianza posizione orizzontale: x,y} Assumiamo di conoscere la stima della posizione dei vertici del quadrato di un target. Ora supponiamo di spostare lo stesso target di 1 pixel; la deviazione standard corrisponderà alla differenza tra la prima e la seconda misura, ovvero al valore $d_x$ (nella Fig. \ref{fig:dev_xy}) rispetto alla variazione di 1 pixel rappresentata dal segmento $d'_x$. \\
+\paragraph{Varianza posizione orizzontale: x,y} Assumiamo di conoscere la stima della posizione dei vertici del quadrato di un marker. Ora supponiamo di spostare lo stesso marker di 1 pixel; la deviazione standard corrisponderà alla differenza tra la prima e la seconda misura, ovvero al valore $d_x$ (nella Fig. \ref{fig:dev_xy}) rispetto alla variazione di 1 pixel rappresentata dal segmento $d'_x$. \\
 Osservando la Fig. \ref{fig:dev_xy}, è possibile notare che i triangoli $\triangle PM_0OPM_1$ e $\triangle L_0OL_1$ sono simili, dato che hanno due angoli congruenti; quindi, attraverso una proporzione è possibile dire che:
 \[
 \frac{d'_x}{f}=\frac{d_x}{z_0} \Rightarrow d_x=\frac{z_0}{f}\cdot d'_x
@@ -509,7 +510,7 @@ Il valore $l_{im}$ rappresenta la lunghezza di un lato del marker nel piano imma
 	\caption{Calcolo della varianza della coordinata $z$.}
 	\label{fig:dev_z}
 \end{figure}
-\paragraph{Varianza angoli di roll e pitch} Per stimare la deviazione standard dei valori di roll e pitch dobbiamo calcolare l'angolo $\gamma$, visibile in Fig. \ref{fig:dev_roll_pitch}, a fronte di un'incertezza di stima della posizione dei vertici del target $d_x$ di ampiezza 1 pixel. \\
+\paragraph{Varianza angoli di roll e pitch} Per stimare la deviazione standard dei valori di roll e pitch dobbiamo calcolare l'angolo $\gamma$, visibile in Fig. \ref{fig:dev_roll_pitch}, a fronte di un'incertezza di stima della posizione dei vertici del marker $d_x$ di ampiezza 1 pixel. \\
 Facendo riferimento alla Fig. \ref{fig:dev_roll_pitch}, si ha che:
 \[
 d_x=m\cdot\tan(\gamma) \Rightarrow \tan(\gamma)=\frac{d_x}{m}
@@ -532,7 +533,7 @@ Per valori di $x \ll 1$, $\arctan(x) \approx x$, quindi:
 	\label{fig:dev_roll_pitch}
 \end{figure}
 
-\paragraph{Varianza angolo di yaw} Una variazione dell'angolo di yaw corrisponde, nell'immagine della camera, a una rotazione del target nel piano immagine. Nel disegno in Fig. \ref{fig:dev_yaw}, l'angolo $\alpha$ rappresenta una generica variazione dell'angolo di yaw. \\
+\paragraph{Varianza angolo di yaw} Una variazione dell'angolo di yaw corrisponde, nell'immagine della camera, a una rotazione del marker nel piano immagine. Nel disegno in Fig. \ref{fig:dev_yaw}, l'angolo $\alpha$ rappresenta una generica variazione dell'angolo di yaw. \\
 Noi sappiamo che:
 \[
  d_x=c\cdot\tan(\alpha)
@@ -565,7 +566,7 @@ Dato che $\frac{\sqrt{2}}{l_0} \ll 1$, è possibile approssimare:
 \subsection{Camera}
 \label{sec:vo:camera}
 \subsubsection{Scelta camera}
-La scelta della camera ha un ruolo importantissimo per il sistema, dato che la qualità delle immagini acquisite influisce direttamente sull'affidabilità del rilevamento dei marker e, di conseguenza, nella precisione della stima della posizione e dell'orientamento del drone. I fattori importanti da considerare sono: la compatibilità con il Raspberry Pi 3B, la risoluzione della camera, il FOV (Field of View) e il tipo di otturatore. I primi tre valori sono relativamente facili da soddisfare e dipendono fortemente dall'ambiente di volo e dalla potenza di calcolo del companion computer; mentre l'ultimo è un fattore molto critico che richiede un po' di attenzione e approfondimento. \\
+La scelta della camera ha un ruolo importantissimo per il sistema, dato che la qualità delle immagini acquisite influisce direttamente sull'affidabilità del rilevamento dei marker e, di conseguenza, nella precisione della stima della posizione e dell'orientamento del drone. I fattori importanti da considerare sono: la compatibilità con il Raspberry Pi 3B, la risoluzione della camera, il FOV (Field of View) e il tipo di otturatore. I primi tre valori sono relativamente facili da soddisfare e dipendono fortemente dall'ambiente di volo e dalla potenza di calcolo del Companion Computer; mentre l'ultimo è un fattore molto critico che richiede un po' di attenzione e approfondimento. \\
 Nelle camere digitali esistono due tecnologie di otturatori: \textit{global shutter} e \textit{rolling shutter}. Nel primo caso, l'intera immagine viene acquisita nello stesso istante; mentre nel secondo caso, l'immagine viene acquisita riga per riga, quindi non nello stesso istante. La tecnologia \textit{rolling shutter} è quella di gran lunga più diffusa. Il problema di quest'ultima tecnologia è che in caso di movimento laterale, l'immagine risulterà distorta (esempio in Fig. \ref{fig:rolling_shutter1}, \ref{fig:rolling_shutter2}. Notare come le linee dritte del pavimento si siano distorte). 
 \begin{figure}[!htbp]
 	\centering
@@ -585,7 +586,7 @@ Nelle camere digitali esistono due tecnologie di otturatori: \textit{global shut
 	\caption{Distorsioni dovute dalla camera \textit{rolling shutter} Raspberry Pi Camera Module 2. Le immagini sono state scattate nello stesso ambiente, con lo stesso pavimento.}
 	\label{fig:rolling_shutter_all}
 \end{figure}
-Questa distorsione porta l'algoritmo della MPE a produrre stime errate. Un esempio pratico dell'effetto di questo problema si può notare confrontando i log nelle Fig. \ref{fig:log_rolling_shutter} e \ref{fig:log_global_shutter}, che mostrano la differenza della coordinata x tra una camera di tipo rolling e una global shutter, stimate durante il volo, a partire dalle immagini acquisite; nella Fig. \ref{fig:log_rolling_shutter} è facile notare come ci siano degli sbalzi improvvisi, anche di svariate decine di centimetri, dovuti dalle immagini distorte della camera \textit{rolling shutter}. Gli sbalzi si presentano soprattutto attraverso spostamenti laterali rispetto all'immagine della camera; infatti è proprio questo movimento che accentua questo fenomeno. Utilizzare una camera \textit{global shutter} risolve completamente il problema, ma a fronte di un costo economico maggiore.\\
+Questa distorsione porta l'algoritmo della MPE a produrre stime errate. Un esempio pratico dell'effetto di questo problema si può notare confrontando i log nelle Fig. \ref{fig:log_rolling_shutter} e \ref{fig:log_global_shutter}, che mostrano la differenza della coordinata $x$ tra una camera di tipo rolling e una global shutter, stimate durante il volo, a partire dalle immagini acquisite; nella Fig. \ref{fig:log_rolling_shutter} è facile notare come ci siano degli sbalzi improvvisi, anche di svariate decine di centimetri, dovuti dalle immagini distorte della camera \textit{rolling shutter}. Gli sbalzi si presentano soprattutto attraverso spostamenti laterali rispetto all'immagine della camera; infatti è proprio questo movimento che accentua questo fenomeno. Utilizzare una camera \textit{global shutter} risolve completamente il problema, ma a fronte di un costo economico maggiore.\\
 Inizialmente è stata installata una Raspberry Pi Camera Module 2\footnote{\url{https://www.raspberrypi.com/products/camera-module-v2/}}, ma avendo un sensore \textit{rolling shutter} si sono presentati i problemi descritti in precedenza. Per questo motivo è stata una camera basata sul sensore OV7251\footnote{\url{https://www.ovt.com/products/ov7251/}}, che presenta una risoluzione di 640x480 pixel e un sensore \textit{global shutter}.
 \begin{figure}[!bthp]
 	\centering
@@ -602,7 +603,7 @@ Inizialmente è stata installata una Raspberry Pi Camera Module 2\footnote{\url{
 		\caption{Log con camera \textit{global shutter}.}
 		\label{fig:log_global_shutter}
 	\end{subfigure}
-	\caption{Due esempi di log della posizione X calcolata utilizzando una camera rolling e global shutter. I dati provengono dall'algoritmo di MPE, ma PX4 usa come convenzione nei log il nome `Vehicle Visual Odometry` per riferirsi al sistemi esterni che inviano le informazioni della posa.}
+	\caption{Due esempi di log della posizione $x$ calcolata utilizzando una camera rolling e global shutter. I dati provengono dall'algoritmo di MPE, ma PX4 usa come convenzione nei log il nome `Vehicle Visual Odometry` per riferirsi al sistemi esterni che inviano le informazioni della posa.}
 	\label{fig:log_rolling_global}
 \end{figure} 
 
